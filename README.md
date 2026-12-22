@@ -1,2 +1,57 @@
 # esp32s3-n8r2-meshtastic
 ESP32-S3 N8R2 Dual Type-C  + DX-LR30
+# ESP32-S3 N8R2 Dual Type-C + SX1262 (DX-LR30) — Meshtastic
+
+Кастомная сборка Meshtastic для платы **ESP32-S3 N8R2 Dual Type-C** (8 MB Flash, 2 MB QSPI PSRAM) с LoRa-модулем **DX-LR30 / DX-PJ27-V1.2 (SX1262)** и OLED-дисплеем **SSD1306 128x64 (I2C)**.
+
+## Железо
+- ESP32-S3 N8R2 Dual Type-C (CH343P, 2× USB-C)
+- LoRa SX1262: DX-PJ27-V1.2 / DX-LR30 (433 МГц версия — для стендового теста; для РФ/EU нужен 868/900 МГц модуль, например E22-900M22S)
+- Дисплей SSD1306 128×64, I2C
+- Антенна подключается **до подачи питания**
+
+## Распиновка
+
+### LoRa SX1262 (подписи на плате → модуль)
+| Плата ESP32-S3 | Модуль SX1262 | Примечание |
+|---|---|---|
+| `3V3` | VCC | Питание 3.3 В |
+| `GND` | GND | Земля |
+| `13` | NSS / CS | SPI CS |
+| `21` | MOSI | SPI MOSI |
+| `47` | MISO | SPI MISO |
+| `14` | SCK | SPI SCK |
+| `4` | DIO1 | Прерывание (перенесён с GPIO44/RX UART0) |
+| `5` | BUSY | Занятость (перенесён с GPIO43/TX UART0) |
+| `6` | NRST / RESET | Сброс (перенесён с GPIO48/RGB LED) |
+| — | DIO2, RXEN, TXEN | **Не подключать** (`SX126X_DIO2_AS_RF_SWITCH`) |
+
+### Дисплей SSD1306 (I2C)
+| Плата ESP32-S3 | Дисплей |
+|---|---|
+| `3V3` | VCC |
+| `GND` | GND |
+| `8` | SDA |
+| `9` | SCL |
+
+Кнопки K1–K4 на модуле дисплея не подключены (для управления через экран можно повесить K1 на свободный GPIO и задать `BUTTON_PIN`).
+
+## Особенности конфигурации
+- **PSRAM 2 MB QSPI**: в Meshtastic `build_flags` не попадают в проход HybridCompile (ESP-IDF), поэтому `-DBOARD_HAS_PSRAM` в `platformio.ini` игнорируется. Решение — собственный `boards/my_n8r2_sx1262.json` с `extra_flags: ["-DBOARD_HAS_PSRAM", ...]`, `psram_type: "qspi"`, `memory_type: "qio_qspi"` и `board = my_n8r2_sx1262` в `variant.h`/`platformio.ini`.
+- **Таблица разделов**: `partition-table-8MB.csv` (~6 MB под приложение), иначе полная сборка падает на `checkprogsize`.
+- **Пины UART0**: на этой плате `TX`/`RX` заведены на CH343P, поэтому DIO1/BUSY уведены на GPIO4/5, чтобы не конфликтовать с COM-портом.
+- **RGB LED**: GPIO48 перенесён на GPIO6 для NRST, чтобы не дёргать светодиод при сбросе LoRa.
+- **Исключённые модули**: AUDIO, RTTTL, PAXCOUNTER, STOREFORWARD, REMOTEHARDWARE, ATAK, WAYPOINT, TRACKER, INPUTBROKER, CANNEDMESSAGES, DETECTIONSENSOR, ENVIRONMENTAL_SENSOR, GPS, MQTT, TZ, RANGETEST, POWER_TELEMETRY.
+
+## Настройки радио
+- Для 433 МГц модуля: регион **`EU_433`**, пресет `LongFast`, частота **433.875 МГц** (Slot 4), мощность 10 dBm.
+- Для РФ (868 МГц): заменить модуль на 868/900 МГц, выставить регион **`RU`** — `LongFast`, **869.075 МГц**, до 20 dBm.
+
+## Сборка
+Файлы варианта:
+- `boards/my_n8r2_sx1262.json`
+- `variants/esp32s3/my_n8r2_sx1262/platformio.ini`
+- `variants/esp32s3/my_n8r2_sx1262/variant.h`
+
+```powershell
+pio run -e my_n8r2_sx1262
