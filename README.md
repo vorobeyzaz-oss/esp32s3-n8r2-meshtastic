@@ -53,14 +53,75 @@
 - Для 433 МГц модуля: регион **`EU_433`**, пресет `LongFast`, частота **433.875 МГц** (Slot 4), мощность 10 dBm.
 - Для РФ (868 МГц): заменить модуль на 868/900 МГц, выставить регион **`RU`** — `LongFast`, **869.075 МГц**, до 20 dBm.
 
-## Сборка
-Файлы варианта:
-- `boards/my_n8r2_sx1262.json`
-- `variants/esp32s3/my_n8r2_sx1262/platformio.ini`
-- `variants/esp32s3/my_n8r2_sx1262/variant.h`
+## Как собрать из этого репозитория
 
-Команда:
-    pio run -e my_n8r2_sx1262
+Здесь лежат только файлы кастомного варианта, а не весь Meshtastic. База — официальный репозиторий:
+
+- Репозиторий: `https://github.com/meshtastic/firmware.git`
+- Версия, под которую собирался этот вариант: **`2.8.4.7e9e4b7`** (upstream-коммит **`7e9e4b7`**)
+
+### 1. Клонировать базу и переключиться на нужную версию
+
+```bash
+git clone --recursive https://github.com/meshtastic/firmware.git
+cd firmware
+git checkout 7e9e4b7
+# если есть тег:
+# git checkout 2.8.4.7e9e4b7
+git submodule update --init --recursive
+```
+
+На Windows без Git можно скачать ZIP нужного тега/коммита с GitHub, но `--recursive` надёжнее.
+
+### 2. Скопировать файлы варианта в дерево firmware
+
+Структура должна сохраниться:
+
+```text
+firmware/
+├── boards/
+│   └── my_n8r2_sx1262.json
+└── variants/
+    └── esp32s3/
+        └── my_n8r2_sx1262/
+            ├── platformio.ini
+            └── variant.h
+```
+
+PowerShell из папки этого репозитория:
+
+```powershell
+Copy-Item .\boards\my_n8r2_sx1262.json C:\meshtastic\firmware\boards\
+Copy-Item .\variants\esp32s3\my_n8r2_sx1262\* C:\meshtastic\firmware\variants\esp32s3\my_n8r2_sx1262\ -Recurse
+```
+
+Linux/macOS:
+
+```bash
+cp -r boards variants /path/to/firmware/
+```
+
+### 3. Что за что отвечает
+
+- `boards/my_n8r2_sx1262.json` — описание платы: 8 MB Flash, 2 MB QSPI PSRAM, `-DBOARD_HAS_PSRAM`. **Обязателен**: без него Meshtastic HybridCompile игнорирует `BOARD_HAS_PSRAM` из `build_flags`, и PSRAM остаётся `0`.
+- `variants/esp32s3/my_n8r2_sx1262/platformio.ini` — окружение `my_n8r2_sx1262`: `extends = esp32s3_base`, `board = my_n8r2_sx1262`, `partition-table-8MB.csv`, список исключённых модулей.
+- `variants/esp32s3/my_n8r2_sx1262/variant.h` — пины SX1262 и SSD1306.
+
+Корневой `platformio.ini` Meshtastic трогать не нужно: `variants/*/*/platformio.ini` уже подхватывается через `extra_configs`.
+
+### 4. Сборка
+
+```powershell
+pio run -e my_n8r2_sx1262
+```
+
+Первая сборка долгая (30–60 минут), затем пересборка идёт инкрементально. Готовые файлы появятся в:
+
+```text
+.pio\build\my_n8r2_sx1262\
+```
+
+Если не хочешь собирать сам — готовые бинарники лежат в разделе **Releases** этого репозитория.
 
 ## Прошивка (esptool)
 
