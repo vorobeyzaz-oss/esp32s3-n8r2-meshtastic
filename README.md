@@ -24,6 +24,9 @@
 | `6` | NRST / RESET | Сброс (перенесён с GPIO48/RGB LED) |
 | — | DIO2, RXEN, TXEN | **Не подключать** (`SX126X_DIO2_AS_RF_SWITCH`) |
 
+<img width="708" height="1153" alt="photo_2_2026-12-22_22-59-30" src="https://github.com/user-attachments/assets/0a9956ae-092b-441f-be99-d18d687b2aa5" />
+<img width="1280" height="960" alt="photo_1_2026-12-22_22-59-30" src="https://github.com/user-attachments/assets/da145c49-b73c-4970-a2ec-f8b28b27c75a" />
+
 ### Дисплей SSD1306 (I2C)
 | Плата ESP32-S3 | Дисплей |
 |---|---|
@@ -32,7 +35,12 @@
 | `8` | SDA |
 | `9` | SCL |
 
+<img width="1280" height="960" alt="photo_4_2026-12-22_22-59-30" src="https://github.com/user-attachments/assets/535a7e1e-3256-4c43-bca8-a4aac422d802" />
+
 Кнопки K1–K4 на модуле дисплея не подключены (для управления через экран можно повесить K1 на свободный GPIO и задать `BUTTON_PIN`).
+
+<img width="1280" height="960" alt="photo_3_2026-12-22_22-59-30" src="https://github.com/user-attachments/assets/b304cab3-c98c-4082-9f89-88bcaf91cd5c" />
+
 
 ## Особенности конфигурации
 - **PSRAM 2 MB QSPI**: в Meshtastic `build_flags` не попадают в проход HybridCompile (ESP-IDF), поэтому `-DBOARD_HAS_PSRAM` в `platformio.ini` игнорируется. Решение — собственный `boards/my_n8r2_sx1262.json` с `extra_flags: ["-DBOARD_HAS_PSRAM", ...]`, `psram_type: "qspi"`, `memory_type: "qio_qspi"` и `board = my_n8r2_sx1262` в `variant.h`/`platformio.ini`.
