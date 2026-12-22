@@ -1,5 +1,3 @@
-# esp32s3-n8r2-meshtastic
-ESP32-S3 N8R2 Dual Type-C  + DX-LR30
 # ESP32-S3 N8R2 Dual Type-C + SX1262 (DX-LR30) — Meshtastic
 
 Кастомная сборка Meshtastic для платы **ESP32-S3 N8R2 Dual Type-C** (8 MB Flash, 2 MB QSPI PSRAM) с LoRa-модулем **DX-LR30 / DX-PJ27-V1.2 (SX1262)** и OLED-дисплеем **SSD1306 128x64 (I2C)**.
@@ -53,5 +51,20 @@ ESP32-S3 N8R2 Dual Type-C  + DX-LR30
 - `variants/esp32s3/my_n8r2_sx1262/platformio.ini`
 - `variants/esp32s3/my_n8r2_sx1262/variant.h`
 
-```powershell
-pio run -e my_n8r2_sx1262
+Команда:
+    pio run -e my_n8r2_sx1262
+
+## Прошивка (esptool)
+
+Только приложение (настройки сохраняются, offset `0x10000`):
+    esptool.exe --chip esp32s3 --port COM6 --baud 921600 write-flash 0x10000 "firmware-my_n8r2_sx1262-2.8.4.7e9e4b7.bin"
+
+Полный образ с загрузчиком и таблицей разделов (чистая плата / сброс, offset `0x0`):
+    esptool.exe --chip esp32s3 --port COM6 --baud 921600 write-flash 0x0 "firmware-my_n8r2_sx1262-2.8.4.7e9e4b7.factory.bin"
+
+## Статус
+Проверено:
+- загрузка и работа PSRAM 2 MB (`Total PSRAM: 2097152`, `Free PSRAM: 2091712`);
+- I2C-дисплей SSD1306 на GPIO8/9;
+- передача SX1262 на 433.875 МГц (`LongFast`, `EU_433`), пакеты принимаются SDR (`CRC valid`, `[DECRYPTED] TEXT MSG`);
+- ограничение: одна нода — для проверки доставки нужен второй участник сети.
